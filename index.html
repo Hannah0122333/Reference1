@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Arab Health | TPU Catheter Spec Tool</title>
+    <style>
+        :root { 
+            --gold-primary: #d4af37; 
+            --dark-bg: #0a0a0a; 
+            --card-bg: #161616; 
+            --text-main: #ffffff;
+            --text-sub: #a0a0a0;
+            --whatsapp-green: #25d366;
+            --tool-bg: #222;
+        }
+
+        body { 
+            font-family: "Segoe UI", "Roboto", "Microsoft JhengHei", sans-serif; 
+            background: var(--dark-bg); 
+            background-image: radial-gradient(circle at top right, #1a1a1a, #0a0a0a);
+            padding: 15px; color: var(--text-main); min-height: 100vh;
+            display: flex; align-items: center; justify-content: center; margin: 0;
+        }
+
+        .card { 
+            width: 100%; max-width: 550px; background: var(--card-bg); padding: 30px; 
+            border-radius: 20px; box-shadow: 0 20px 50px rgba(0,0,0,0.8); 
+            border: 1px solid #333; position: relative;
+        }
+
+        .header { text-align: center; margin-bottom: 25px; }
+        .header h2 { color: var(--gold-primary); font-size: 1.5rem; letter-spacing: 1px; margin: 0; }
+        .header .sub-tag { font-size: 0.75rem; color: var(--text-sub); margin-top: 5px; }
+
+        .lang-selector { position: absolute; top: 15px; right: 15px; }
+        .lang-btn { background: transparent; color: var(--gold-primary); border: 1px solid var(--gold-primary); padding: 4px 8px; border-radius: 4px; cursor: pointer; font-size: 0.7rem; }
+
+        .form-group { margin-bottom: 15px; }
+        label { display: block; margin-bottom: 6px; font-weight: 600; color: var(--gold-primary); font-size: 0.9rem; }
+        input, select { width: 100%; padding: 12px; border: 1px solid #444; border-radius: 8px; background: #000; color: #fff; font-size: 1rem; box-sizing: border-box; }
+
+        .btn-main { 
+            width: 100%; padding: 16px; background: linear-gradient(135deg, #d4af37 0%, #b8860b 50%, #d4af37 100%);
+            background-size: 200% auto; color: #000; border: none; border-radius: 10px; font-size: 1.1rem; font-weight: 800; 
+            cursor: pointer; margin: 10px 0 20px 0; animation: shine 3s linear infinite; box-shadow: 0 0 15px rgba(212, 175, 55, 0.4);
+        }
+        @keyframes shine { to { background-position: 200% center; } }
+
+        .result-box { background: #000; border-radius: 12px; padding: 20px; border: 1px solid #333; display: none; }
+        .res-row { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid #222; }
+        .val { color: var(--gold-primary); font-weight: bold; font-size: 1.1rem; }
+
+        .action-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 15px; }
+        .btn-act { 
+            padding: 10px; border-radius: 6px; font-size: 0.8rem; font-weight: bold; 
+            text-decoration: none; text-align: center; transition: 0.3s; cursor: pointer;
+        }
+        .btn-email { background: #fff; color: #000; border: none; }
+        .btn-web { border: 1px solid var(--gold-primary); color: var(--gold-primary); }
+        .btn-wa { background: var(--whatsapp-green); color: #fff; grid-column: span 2; margin-top: 5px; font-size: 0.9rem; }
+
+        .tool-section { margin-top: 25px; border-top: 1px solid #333; padding-top: 15px; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+        .btn-tool { background: var(--tool-bg); color: var(--text-sub); border: 1px solid #444; padding: 10px; border-radius: 6px; font-size: 0.75rem; text-decoration: none; text-align: center; }
+        
+        .origin-tag { text-align: center; margin-top: 20px; font-size: 0.7rem; color: #555; }
+        .warning-text { color: #ffcccc; font-size: 0.95rem; margin-top: 15px; font-weight: bold; background: #442222; padding: 15px; border-left: 5px solid red; border-radius: 4px; }
+    </style>
+</head>
+<body>
+
+<div class="card">
+    <div class="lang-selector">
+        <button class="lang-btn" onclick="switchLang('zh')">繁中</button>
+        <button class="lang-btn" onclick="switchLang('en')">EN</button>
+    </div>
+
+    <div class="header">
+        <h2 id="t-title">TPU Catheter Spec Tool</h2>
+        <div class="sub-tag">ARAB HEALTH 2026 EXHIBITION</div>
+    </div>
+    
+    <div class="form-group">
+        <label id="t-label-size">Outer Diameter (mm)</label>
+        <input type="number" id="mm" placeholder="e.g. 1.2" step="0.1">
+    </div>
+    <div class="form-group">
+        <label id="t-label-hard">Hardness</label>
+        <select id="hardness">
+            <option value="Very Soft">Very Soft (<75A)</option>
+            <option value="Soft">Soft (75A-85A)</option>
+            <option value="Medium">Medium (88A-65D)</option>
+            <option value="Hard">Hard (65D-75D)</option>
+            <option value="Very Hard">Very Hard (>75D)</option>
+        </select>
+    </div>
+    
+    <button class="btn-main" id="t-btn-calc" onclick="calc()">CALCULATE SPEC</button>
+
+    <div id="res" class="result-box">
+        <div class="res-row"><span id="t-res-type">Category:</span> <span id="resType" class="val"></span></div>
+        <div class="res-row"><span id="t-res-fr">Size:</span> <span id="resFr" class="val"></span></div>
+        <div id="warning" class="warning-text" style="display:none;"></div>
+        
+        <div class="action-grid">
+            <button class="btn-act btn-email" id="t-btn-cat-email" onclick="sendCatheterEmail()">📧 Send TPU Catheter Inquiry</button>
+            <a href="https://www.towardsbuddha.com/zh-tw/" target="_blank" class="btn-act btn-web" id="t-web1">Catheter Profile</a>
+            <a href="https://wa.me/886905252190" target="_blank" class="btn-act btn-wa" id="t-btn-wa">💬 WhatsApp 直接聯繫</a>
+        </div>
+
+        <div style="margin-top:20px; border-top:1px solid #222; padding-top:15px;">
+            <div style="font-size:0.75rem; color:var(--gold-primary); margin-bottom:8px;" id="t-tpu-text">TPU Resin Solutions:</div>
+            <div class="action-grid">
+                <button class="btn-act btn-email" id="t-btn-tpu-email" onclick="sendTPUEmail()">📧 Send TPU Resin Inquiry</button>
+                <a href="https://bmp.icpdas.com/" target="_blank" class="btn-act btn-web" id="t-web2">Resin Profile</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="tool-section">
+        <a href="https://www.mecalculator.tw/zh-tw/calculators/area" target="_blank" class="btn-tool">圓管面積 / Tube Area</a>
+        <a href="https://www.mecalculator.tw/zh-tw/calculators/volume/round-tube" target="_blank" class="btn-tool">圓管體積 / Tube Volume</a>
+    </div>
+
+    <div class="origin-tag">MADE IN TAIWAN | HIGH PRECISION EXTRUSION</div>
+</div>
+
+<script>
+let currentLang = 'en';
+let currentData = {};
+
+const i18n = {
+    zh: {
+        title: "TPU 導管規格參考表", labelSize: "外徑尺寸 (mm)", labelHard: "材質硬度",
+        btnCalc: "開始估算規格", resType: "種類:", resFr: "尺寸:", tpuText: "TPU 原料解決方案：",
+        btnCatEmail: "📧 發送 TPU 導管詢價", btnTpuEmail: "📧 發送 TPU 原料詢價",
+        btnWa: "💬 WhatsApp 直接聯繫",
+        web1: "醫療級TPU導管供應-公司介紹", web2: "醫療級TPU原料供應-公司介紹",
+        warnX: "⚠️ 現階段暫不支援此規格量產，後續可依專案進度與需求量規劃開發", 
+        warnSample: "💡 目前進行打樣測試，量產可依客戶需求規劃並評估最佳方案",
+        warnUntested: "⚠️ 現階段尚未測試，後續可依專案進度與需求導入"
+    },
+    en: {
+        title: "TPU Catheter Spec Tool", labelSize: "Outer Diameter (mm)", labelHard: "Hardness",
+        btnCalc: "CALCULATE SPEC", resType: "Category:", resFr: "Size:", tpuText: "TPU Resin Solutions:",
+        btnCatEmail: "📧 Send TPU Catheter Inquiry", btnTpuEmail: "📧 Send TPU Resin Inquiry",
+        btnWa: "💬 WhatsApp 直接聯繫",
+        web1: "Catheter Profile", web2: "Resin Profile",
+        warnX: "⚠️ Mass production not supported at this stage. Development possible upon request.", 
+        warnSample: "💡 Sampling in progress. Custom planning available based on requirements.",
+        warnUntested: "⚠️ Not tested at this stage. Implementation possible based on demand."
+    }
+};
+
+function switchLang(lang) {
+    currentLang = lang;
+    document.getElementById('t-title').innerText = i18n[lang].title;
+    document.getElementById('t-label-size').innerText = i18n[lang].labelSize;
+    document.getElementById('t-label-hard').innerText = i18n[lang].labelHard;
+    document.getElementById('t-btn-calc').innerText = i18n[lang].btnCalc;
+    document.getElementById('t-res-type').innerText = i18n[lang].resType;
+    document.getElementById('t-res-fr').innerText = i18n[lang].resFr;
+    document.getElementById('t-tpu-text').innerText = i18n[lang].tpuText;
+    document.getElementById('t-web1').innerText = i18n[lang].web1;
+    document.getElementById('t-web2').innerText = i18n[lang].web2;
+    document.getElementById('t-btn-cat-email').innerText = i18n[lang].btnCatEmail;
+    document.getElementById('t-btn-tpu-email').innerText = i18n[lang].btnTpuEmail;
+    document.getElementById('t-btn-wa').innerText = i18n[lang].btnWa;
+    if(currentData.status) calc(); 
+}
+
+function calc() {
+    const mm = parseFloat(document.getElementById('mm').value);
+    const hard = document.getElementById('hardness').value;
+    if(!mm) return;
+    let type, status;
+
+    if (mm < 1) { 
+        type="Micro Catheter"; 
+        if(hard === "Very Soft" || hard === "Soft") status = "X";
+        else if(hard === "Medium" || hard === "Hard") status = "Sample Only";
+        else status = "Untested";
+    }
+    else if (mm >= 1 && mm < 2) { 
+        type="Small Catheter";
+        if(hard === "Very Soft") status = "X";
+        else if(hard === "Soft") status = "Sample Only";
+        else if(hard === "Medium" || hard === "Hard") status = "O";
+        else status = "Untested";
+    }
+    else if (mm >= 2 && mm < 3) { 
+        type="General Catheter"; 
+        if(hard === "Very Soft" || hard === "Very Hard") status = "Sample Only";
+        else status = "O";
+    }
+    else if (mm >= 3 && mm <= 5) { 
+        type="Large Catheter"; 
+        if(hard === "Soft" || hard === "Medium") status = "O";
+        else status = "Sample Only";
+    }
+    else { 
+        type="Big Catheter"; 
+        status = "Sample Only"; 
+    }
+
+    const fr = (mm * 3).toFixed(1);
+    currentData = { mm, fr, type, hard, status };
+    document.getElementById('res').style.display = 'block';
+    let displayStatus = status === 'O' ? (currentLang === 'zh' ? '量產' : 'Mass Production') : (status === 'Untested' ? 'Unknown' : status);
+    document.getElementById('resType').innerText = `${type} (${displayStatus})`;
+    document.getElementById('resFr').innerText = `${fr} Fr`;
+    
+    const warn = document.getElementById('warning');
+    if(status !== 'O') {
+        const key = status === 'X' ? 'warnX' : (status === 'Untested' ? 'warnUntested' : 'warnSample');
+        warn.innerText = i18n[currentLang][key];
+        warn.style.display = 'block';
+    } else { warn.style.display = 'none'; }
+}
+
+function sendCatheterEmail() {
+    const recipient = "towardsbuddhaincorporation@gmail.com";
+    const subject = encodeURIComponent(`Inquiry for Medical TPU Catheter - ${currentData.type}`);
+    const body = encodeURIComponent(
+        `Dear Team,\n\nI am interested in your TPU Catheters seen at Arab Health.\n\n` +
+        `Spec Details:\n` +
+        `- Category: ${currentData.type}\n` +
+        `- Size: ${currentData.mm} mm (${currentData.fr} Fr)\n` +
+        `- Hardness: ${currentData.hard}\n\n` +
+        `Please provide more information and a quotation.\n\nRegards,`
+    );
+    window.location.href = `mailto:${recipient}?subject=${subject}&body=${body}`;
+}
+
+function sendTPUEmail() {
+    const recipient = "laura_lin@icpdas.com";
+    const subject = encodeURIComponent(`Inquiry for Medical TPU Resin - Hardness ${currentData.hard}`);
+    const body = encodeURIComponent(
+        `Hi Laura,\n\nWe are looking for Medical Grade TPU Resin with a hardness of ${currentData.hard}.\n\n` +
+        `Could you please suggest suitable grades and provide the TDS?\n\nThank you.`
+    );
+    window.location.href = `mailto:${recipient}?subject=${subject}&body=${body}`;
+}
+</script>
+</body>
+</html>
